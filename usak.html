@@ -1,0 +1,46 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;color:#164836;font:bold clamp(14px,2.7vmin,24px) system-ui;text-align:center;background:#fffae8;display:grid;height:100dvh;grid-template-rows:auto 1fr auto}header,footer,section,main{display:flex;align-items:center;justify-content:center;gap:2vmin}header{padding:1vmin;justify-content:space-between}button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;border-radius:16px;color:inherit;background:#fffae8;padding:1.3vmin;box-shadow:0 4px 10px #3215}header button,#again{background:#155748;color:white;font-size:.86em;min-height:38px}main{position:relative;isolation:isolate;flex-direction:column;overflow:hidden}main:before{content:'';position:absolute;inset:-6px;background:linear-gradient(#17261133,#1e281d77),url(images/usak0.webp) center/cover;filter:blur(2px);z-index:-1}footer{padding:1.2vmin;font-size:.87em;min-height:7vh}#msg{background:#fffae8;padding:1.2vmin 3vmin;border-radius:25px;max-width:95%;box-shadow:0 3px 12px #3216}img{display:block;object-fit:contain;margin:auto;max-width:100%}.item img{width:21vmin;height:17vmin}.big{height:33vmin;width:64vmin;filter:drop-shadow(0 8px 5px #2117)}.bare{background:none;box-shadow:none;position:relative}.spoon{position:absolute;top:-18%;left:45%;height:73%;transform-origin:bottom;animation:mix .6s both}button:active{transform:scale(.94)}button:disabled{opacity:.35}#rug{display:grid;grid-template-columns:repeat(5,1fr);background:repeating-linear-gradient(#982f29 0 2px,#a53930 2px 4px);border:1vmin solid #182e46;outline:.6vmin solid #dcab54;box-shadow:0 0 0 1.4vmin #73251b,0 8px 16px #1117;margin:2vmin}svg,.hole{width:min(16vw,12vh);height:min(16vw,12vh);display:block}.hole{color:white;display:grid;place-items:center;border:2px dashed #ffe6ad}.on{background:#fff2c9;color:#612619}.motif{background:#912f25;padding:.6vmin;border:3px solid #ffe2a2}.olive{flex-wrap:wrap;max-width:93vw}.olive img{width:15vmin;height:22vmin}.done{animation:pop .5s}.drop{position:absolute;left:48%;bottom:25%;animation:oil .7s both;background:gold;border-radius:80% 0 80% 80%;width:3vmin;height:3vmin} @keyframes oil{to{transform:translateY(10vmin);opacity:0}}@keyframes pop{from{transform:scale(.7)}}@keyframes mix{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}@media(orientation:portrait){.big{height:45vw}.olive img{width:21vw;height:23vw}header{font-size:13px}main{gap:5vw}}
+</style><header><button onclick="parent.postMessage('kilim-don','*')">← Dön</button>Uşak · Halının Eksik Deseni<button onclick="reset()">Baştan</button></header><main><div id=msg role=status></div><div id=area></div><section id=opts></section></main><footer id=note></footer><script>
+const t=1,pics=['','','','','','','','',''],img=(i,c='big')=>'<img class="'+c+'" alt="" src="'+pics[i]+'">',sp=['Tarçın','Karanfil','Zencefil'],order=[1,0,2],holes=[4,8,14],pattern=[0,1,2,1,0,2,0,1,0,2,1,2,0,2,1];
+let n,used;
+let choices,previous;
+function shuffle(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function reset(){
+ n=0;used=[];
+ try{previous=parent.__lastUsak||previous}catch{}
+ let next;
+ do{
+ choices=shuffle([0,1,2,3,4,5]).slice(0,3);
+ let answers=shuffle([...choices]);
+ for(let row=0;row<3;row++){
+ let col=shuffle([0,1,3,4])[0],m=shuffle(choices.filter(x=>x!==answers[row]));
+ let pair=col===0||col===4?[answers[row],m[0]]:[m[0],answers[row]];
+ pattern.splice(row*5,5,...pair,m[1],pair[1],pair[0]);holes[row]=row*5+col
+ }
+ next=[pattern.join(),holes.join(),answers.join(),[...choices].sort().join()]
+ }while(previous&&next.some((v,i)=>v===previous[i]));
+ previous=next;try{parent.__lastUsak=next}catch{}
+ draw()
+}
+function motif(i){return '<svg viewBox="0 0 100 100"><g stroke="#ffdf94" stroke-width="3" fill="#133550">'+['<path d="M50 4L62 23 83 17 77 38 96 50 77 62 83 83 62 77 50 96 38 77 17 83 23 62 4 50 23 38 17 17 38 23Z"/>','<path fill="#237575" d="M50 4L94 50 50 96 6 50Z"/><path d="M50 20L80 50 50 80 20 50Z"/>','<path d="M32 10H68V32H90V68H68V90H32V68H10V32H32Z" fill="#ebae53"/>','<path fill="#236959" d="M50 22C23 -12 0 28 22 50C0 72 23 112 50 78C77 112 100 72 78 50C100 28 77 -12 50 22Z"/>','<path fill="#173758" d="M10 10H90L61 50L90 90H10L39 50Z"/>','<path fill="#e99836" d="M6 50L28 12H72L94 50L72 88H28Z"/><circle cx="50" cy="50" r="26" fill="#195752"/>'][i]+'<path fill="#b13827" d="M50 32L68 50 50 68 32 50Z"/><circle cx="50" cy="50" r="5" fill="#fff1c7"/></g></svg>'}
+function choose(i){if(t===1&&i!==pattern[holes[n]]||t===0&&n<3&&i!==order[n]){note.textContent=t?'Aynı sırada soldan ve sağdan eşit uzaklıktaki desenlere bak.':'Bu '+sp[i].toLowerCase()+'. Şimdi '+sp[order[n]].toLowerCase()+' bul.';return}used.push(i);n++;draw()}
+function draw(){
+let done=n>=[7,3,9][t];opts.innerHTML='';note.textContent=['Mesir macunundaki 41 çeşit malzemeden üçünü tanıyoruz.','Halının sağ ve sol yarıları birbirinin aynası olsun.','Ayvalık • Zeytinler yıkanır, ezilir ve hamur hâline gelir.'][t];
+if(t===1){
+msg.textContent=done?'Uşak halın tamamlandı!':'Soru işaretinin yerine hangi motif gelir? '+n+'/3';
+area.innerHTML='<div id=rug>'+pattern.map((v,i)=>holes.indexOf(i)>=n?'<div class="hole '+(i===holes[n]?'on':'')+'">'+(i===holes[n]?'?':'·')+'</div>':motif(v)).join('')+'</div>';
+if(!done)opts.innerHTML=choices.map(i=>'<button class=motif aria-label="'+['Yıldız','Baklava','Artı','Çiçek','Kum saati','Altıgen'][i]+'" onclick="choose('+i+')">'+motif(i)+'</button>').join('')
+}else if(!t){
+msg.textContent=n<3?'Kazana '+sp[order[n]].toLowerCase()+' ekle. '+n+'/3':n<6?'Kaşığa dokunarak karıştır. '+(n-3)+'/3':done?'Mesir macunun şenliğe hazır!':'Macunu renkli kâğıda sar.';
+area.innerHTML=done?img(5):n<3?img(3):'<button class=bare aria-label="Karıştır" onclick="choose(9)" '+(n===6?'disabled':'')+'>'+img(3)+(n<6?img(4,'spoon'):'')+'</button>';
+if(n<3)opts.innerHTML=sp.map((s,i)=>'<button class=item onclick="choose('+i+')" '+(used.includes(i)?'disabled':'')+'>'+img(i,'')+s+'</button>').join('');
+if(n===6)opts.innerHTML='<button onclick="choose(9)">Macunu sar</button>'
+}else{
+msg.textContent=n<5?'Dallardaki zeytinleri topla. '+n+'/5':n===5?'Zeytinleri yıka ve ez.':done?'Ayvalık zeytinyağın hazır!':'Prese dokunarak zeytin hamurunu sık. '+(n-6)+'/3';
+if(n<5)area.innerHTML='<section class=olive>'+[0,1,2,3,4].map(i=>'<button class=item aria-label="Zeytin '+(i+1)+'" onclick="choose('+i+')" '+(used.includes(i)?'disabled':'')+'>'+img(6,'')+'</button>').join('')+'</section>';
+else area.innerHTML=done?img(8):n===5?img(6)+'<button onclick="choose(9)">Yıka ve ez</button>':'<button class=bare aria-label="Pres" onclick="choose(9)">'+img(7)+(n>6?'<i class=drop></i>':'')+'</button>';
+if(n>=6)note.textContent='Geleneksel preste sıkılan hamurdan çıkan sıvının yağı ayrılır.'
+}
+if(done){area.firstChild.classList.add('done');opts.innerHTML='<button id=again onclick="reset()">Yeniden oyna</button>'}
+}reset()
+</script></html>
