@@ -1,0 +1,69 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kütahya • Çini Atölyesi</title>
+<style>
+*{box-sizing:border-box;user-select:none}body{margin:0;background:#1a3935;color:#173f38;font:600 clamp(14px,2.4vmin,23px) system-ui;height:100dvh;display:flex;flex-direction:column}header,footer{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.5em 2%;background:#fff8e8}small{display:block;color:#a65320}b{font:bold 1.35em Georgia}button{font:inherit;color:inherit;border:1px solid #bea37b;border-radius:13px;padding:.5em .8em;background:#fffdf4;cursor:pointer}button.on,button:hover{background:#12624f;color:white}main{flex:1;position:relative;isolation:isolate;min-height:0;display:flex;align-items:center;flex-direction:column;overflow:hidden}main:before{content:'';position:absolute;inset:-9px;background:linear-gradient(#102f3522,#28180944),url(images/kutahya0.webp) center/cover;z-index:-1;filter:blur(3px)}#hint{background:#fff9ebf5;border-radius:26px;padding:.48em 1em;margin:1vh auto;text-align:center;max-width:98%;box-shadow:0 2px 12px #0004}svg{width:100%;flex:1;min-height:0;touch-action:none;filter:drop-shadow(0 8px 7px #23130366)}[data-i]{cursor:pointer}footer{justify-content:center;flex-wrap:wrap;min-height:3.8em}i{display:block;width:1.65em;height:1.65em;border-radius:50%;box-shadow:inset 0 2px 5px #0004}footer button:has(i){padding:.38em}.win{animation:finish 1.4s ease-in-out}@keyframes finish{50%{transform:scale(.94) rotate(5deg)}}@media(max-height:500px){header,footer{padding:3px}footer{min-height:2.7em}button{padding:.3em}#hint{padding:.3em}small{display:none}}@media(max-width:480px){b{font-size:1.06em}button{padding:.45em}footer{gap:5px}}
+.dry .sunfruit{transform-origin:50% 75%;animation:shrink 1.8s forwards}@keyframes shrink{to{transform:scaleY(.63);filter:brightness(.82)}}.dry .sunfruit path{stroke-width:3}</style>
+<header><button onclick="parent.postMessage('kilim-don','*')">← Dön</button><div><small>Kütahya</small><b>Çini Atölyesi</b></div><button id=reset>↻ Baştan</button></header>
+<main><div id=hint aria-live=polite></div><svg viewBox="0 0 620 460" xmlns="http://www.w3.org/2000/svg"></svg></main><footer></footer>
+<script>
+const type=0,$=x=>document.querySelector(x),s=$('svg'),foot=$('footer'),text=t=>$('#hint').textContent=t
+let timer,drying=false;let stage=0,paint={},tone=0,marked=new Set,style=0,final=false
+function btn(t,f,on=false){let b=document.createElement('button');b.innerHTML=t;b.onclick=f;b.className=on?'on':'';foot.append(b);return b}
+function reset(){clearTimeout(timer);drying=false;stage=tone=style=0;paint={};marked.clear();final=false;s.classList.remove('win','dry');draw()}
+$('#reset').onclick=reset
+const defs=`<defs><linearGradient id="gold"><stop stop-color="#703814"/><stop offset=".45" stop-color="#ffc762"/><stop offset="1" stop-color="#a24d13"/></linearGradient><radialGradient id="china"><stop stop-color="white"/><stop offset=".73" stop-color="#fffdf3"/><stop offset=".83" stop-color="#ccd9db"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#cedee7"/></radialGradient><linearGradient id="rock" x2="1" y2=".6"><stop stop-color="#faf9f3"/><stop offset=".55" stop-color="#ded7de"/><stop offset="1" stop-color="#fffdf8"/></linearGradient><radialGradient id="fruit" cx=".3" cy=".3"><stop stop-color="#ffe4a1"/><stop offset=".62" stop-color="#cc8129"/><stop offset="1" stop-color="#753712"/></radialGradient><pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#815028"/><path d="M0 0H14M0 0V14" stroke="#e5bc77" stroke-width="6"/></pattern></defs>`
+const circle=(x,y,r,f,stroke='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${stroke}" stroke-width="${w}"/>`
+function tile(){
+ const colors=['#144598','#00a9ad','#cf312e','#278258','#f6b62e'],navy='#103e78'
+ let a=circle(310,230,218,'url(#china)',navy,5)+circle(310,230,204,'none',navy,4)+circle(310,230,171,'none',navy,3)
+ for(let i=0;i<40;i++)a+=`<g transform="rotate(${i*9} 310 230)"><path d="M298 43Q310 18 322 43Q310 65 298 43" fill="${i%2?navy:'#009fa9'}"/>${circle(310,43,3,'#fffae7')}</g>`
+ for(let i=0;i<8;i++)a+=`<g transform="rotate(${i*45} 310 230)" stroke="${navy}" stroke-width="3"><path data-i="${i}" d="M310 207 C300 156 246 140 310 74 C374 140 320 156 310 207Z" fill="${paint[i]||'#fffdf6'}"/><path pointer-events="none" d="M310 196 Q284 142 310 105 Q336 142 310 196" fill="none" stroke="${paint[i]?'#fff7df':'#c0d5df'}"/><path data-i="${i+8}" transform="rotate(22.5 310 230)" d="M310 170 Q263 137 310 92 Q357 137 310 170Z" fill="${paint[i+8]||'#fffdf6'}"/></g>`
+ a+=circle(310,230,39,'#079da6',navy,4)+circle(310,230,25,'#fff7ed',navy,3)+circle(310,230,14,'#c7352e')
+ const n=Object.keys(paint).length
+ if(!final){text('Renk seç. Tabağın beyaz yapraklarını boya. '+n+'/16');colors.forEach((v,i)=>btn('<i style="background:'+v+'"></i>',()=>{tone=i;draw()},tone===i).ariaLabel=['Lacivert','Turkuaz','Kırmızı','Yeşil','Sarı'][i]);if(n===16)btn('Sırla ve pişir',finish,true)}
+ else a+='<path d="M130 229Q140 42 350 48Q169 87 130 229" fill="#ffffff88"/>'
+ return a}
+function marble(){
+ let r=stage?74:0
+ let a=`<defs><clipPath id="block"><rect x="115" y="35" width="390" height="380" rx="${r}"/></clipPath></defs><rect x="115" y="50" width="390" height="380" rx="${r}" fill="#928497"/><g clip-path="url(#block)"><rect x="115" y="35" width="390" height="380" fill="url(#rock)"/>`
+ for(let j=0;j<47;j++){let d='';for(let i=0;i<65;i++)d+=(i?'L':'M')+(96+i*7)+' '+(j*16-300+i*4+32*Math.sin(i*.14+j*.2)+6*Math.sin(i+j)+2*Math.sin(i*6.7+j));a+='<path d="'+d+'" stroke="#614666" stroke-width="'+(j%7===0?6:1.1)+'" opacity=".16" fill="none"/>'}
+ if(!stage){[[115,35],[505,35],[505,415],[115,415]].forEach(([x,y],i)=>{a+=`<g transform="translate(${x} ${y}) scale(${x===115?1:-1} ${y===35?1:-1})">`+(marked.has(i)?'<path d="M0 0H74Q0 0 0 74Z" fill="#8a7b79"/>':'<path d="M0 74 Q0 0 74 0" stroke="#733f26" stroke-width="4" stroke-dasharray="6 5" fill="none"/><g data-i="'+i+'">'+circle(30,30,25,'#146858','white',3)+'<path d="M19 30H41M30 19V41" stroke="white" stroke-width="4"/></g>')+'</g>'})}
+ if(stage>=1)for(let i=0;i<8;i++){let active=stage>1||marked.has(i);a+=`<path transform="rotate(${45*i} 310 225)" data-i="${i}" d="M310 225L267 124L310 57L353 124Z" stroke="${active?'#76604e':'#948790'}" stroke-width="3" fill="${active?['#214c57','#9d5641','#624a82'][style]:'#ffffff88'}" opacity=".86"/>`}
+ if(stage>=2)a+=circle(310,225,45,'url(#gold)')+circle(310,225,32,'url(#rock)')
+ if(stage===2&&!final)for(let i=0;i<6;i++){let x=115+i%3*130,y=35+Math.floor(i/3)*190;if(!marked.has(i))a+=`<g data-i="${20+i}"><rect x="${x}" y="${y}" width="130" height="190" fill="#b7adaabf"/><text x="${x+65}" y="${y+108}" font-size="42" fill="white" text-anchor="middle">✦</text></g>`}
+ a+='</g>'
+ if(final)a+='<path d="M144 320L355 40H406L166 367Z" fill="#ffffff52"/>'
+ else{let n=[4,8,6][stage];text(['Köşeleri yuvarlamak için + işaretlerine dokun.','Bir renk seç. Yıldızın kollarını işle.','Yıldızlı alanları parmağınla ovarak parlat.'][stage]+' '+marked.size+'/'+n)
+ if(stage===1&&!marked.size)['Petrol mavisi','Kiremit','Mor'].forEach((t,i)=>btn(t,()=>{style=i;draw()},i===style))
+ else foot.textContent=['İscehisar mermerinden bardak altlığı','Sekiz köşeli yıldız','Parlatma bezi'][stage]
+ if(marked.size===n)btn(['Desene geç','Parlatmaya geç','Ürünümü göster'][stage],next,true)}
+ return a}
+function fig(x,y,dry=false,id=-1){
+ let a=`<g transform="translate(${x} ${y}) scale(1 ${dry?.63:1})" ${id>=0?'data-i="'+id+'"':''}><path d="M-3 -45Q-2 -55 6 -58" stroke="#755021" stroke-width="7" fill="none"/><path d="M-6 -46C-10 -23 -40 -18 -38 7C-36 45 38 43 38 7C38 -19 11 -23 5 -46Z" fill="url(#fruit)" stroke="#9d5721" stroke-width="2"/>`
+ for(let j=-3;j<=3;j++)a+='<path d="M0 -38 Q'+(j*18)+' 2 '+(j*6)+' 28" fill="none" stroke="#6833135e" stroke-width="2"/>'
+ return a+'</g>'}
+function orchard(){
+ let a='<rect x="21" y="258" width="578" height="176" rx="24" fill="#ad672f" stroke="#633919" stroke-width="7"/><rect x="36" y="273" width="548" height="146" rx="10" fill="url(#mesh)"/>'
+ if(!stage){a+='<path d="M36 54Q250 145 570 47" stroke="#563219" stroke-width="25" fill="none"/>'
+ for(let i=0;i<10;i++)a+=`<path transform="translate(${46+54*i},${34+42*Math.sin(i/3)}) rotate(${i%2?20:-20})" d="M0 0Q-70 0 -32 42L-42 70L-17 62L0 94L18 62L42 69L34 42Q63 5 0 0" fill="${i%2?'#468237':'#699737'}" stroke="#35572c" stroke-width="2"/>`}
+ else a+=`<rect x="34" y="133" width="552" height="105" rx="19" fill="#ffefcae8"/>`
+ for(let i=0;i<5;i++){let x=100+i*105
+ if(!stage){if(!marked.has(i))a+=fig(x,204,false,i);else a+=fig(x,350,false)}
+ else if(stage===1){if(!marked.has(i))a+=fig(x,340,true,i);else a+=fig(x,185,true)}
+ else a+='<g class="sunfruit">'+fig(x,343,false)+'</g>'}
+ if(stage===2)a+=circle(310,69,43,'#ffca32','#fff2af',7)
+ if(!final){text(['Yere düşen yarı kuru incirleri topla.','Kuru incirlere dokun, kutuya diz.','İncirleri güneşte kurutmak için güneşe dokun.'][stage]+(stage===2?'':' '+marked.size+'/5'))
+ if(stage===2){a+='<circle data-i="9" cx="310" cy="69" r="57" fill="transparent"/>';foot.textContent='İncirler kurutma sergisinde hava alır.'}
+ else{foot.textContent=stage?'İncir kutusu':'Kurutma sergisi';if(marked.size===5)btn(stage?'Kutuyu hazırla':'Kurutmaya geç',()=>{if(stage)finish();else{stage=2;marked.clear();draw()}},true)}}
+ return a}
+function finish(){final=true;draw();s.classList.add('win')}
+function next(){if(stage===2)finish();else{stage++;marked.clear();draw()}}
+function draw(){foot.replaceChildren();s.innerHTML=defs+[tile,marble,orchard][type]();if(final){text(['Çini tabağın hazır!','Mermer bardak altlığın hazır!','Beş kuru inciri kutuladın!'][type]);btn('Yeniden oyna',reset,true)}}
+function touch(e){if(final||drying)return;let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]');if(!el)return
+ let i=+el.dataset.i
+ if(!type)paint[i]=['#144598','#00a9ad','#cf312e','#278258','#f6b62e'][tone]
+ else if(type===2&&stage===2){drying=true;text('Güneşte su kaybeden incirler küçülüyor.');foot.textContent='Bir süre sonra…';s.classList.add('dry');timer=setTimeout(()=>{drying=false;stage=1;marked.clear();s.classList.remove('dry');draw()},1900);return}
+ else{if(type===1&&stage===2&&i<20)return;marked.add(i)}
+ draw()}
+s.onpointerdown=touch;s.onpointermove=e=>{if(e.buttons&&(!type||type===1&&stage===2))touch(e)}
+reset()
+</script></html>
